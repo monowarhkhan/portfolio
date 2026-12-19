@@ -23,7 +23,7 @@ nav a.link{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;margin
 .edition-mark{font-size:.62rem;letter-spacing:.16em;color:var(--teal);font-weight:700;margin:0 0 22px;line-height:1.7}
 .cta{gap:10px}.btn{border-radius:4px;padding:13px 21px;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;box-shadow:none}.btn:hover{box-shadow:0 12px 28px -18px var(--gold)}.btn.ghost{border-radius:4px;border-color:var(--line)}
 .stats{gap:0;margin-top:48px;border-top:1px solid var(--line);max-width:560px;padding-top:22px}.stat{padding-right:30px;margin-right:30px;border-right:1px solid var(--line)}.stat:last-child{border:0;margin:0;padding:0}.stat b{font-size:2.15rem;color:var(--gold);font-weight:650}.stat span{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase}
-.portrait{width:min(330px,76vw);justify-self:center;align-self:center}.portrait::before{inset:-12px;border-radius:50%;background:conic-gradient(from 35deg,var(--gold),transparent 23%,var(--teal),transparent 65%,var(--gold));opacity:.8}.portrait::after{content:none}.portrait img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:50%;border:7px solid var(--panel);box-shadow:0 30px 80px rgba(0,0,0,.28)}
+.portrait{width:min(330px,76vw);justify-self:center;align-self:center}.portrait::before{inset:-12px;border-radius:50%;background:conic-gradient(from 35deg,var(--gold),transparent 23%,var(--teal),transparent 65%,var(--gold));opacity:.8}.portrait::after{content:"MONOWAR HOSSAIN / UAE";position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:2;white-space:nowrap;padding:9px 13px;border:1px solid var(--line);border-radius:4px;background:color-mix(in srgb,var(--panel) 92%,transparent);color:var(--text);font-size:.62rem;font-weight:700;letter-spacing:.16em;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.18)}.portrait img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:50%;border:7px solid var(--panel);box-shadow:0 30px 80px rgba(0,0,0,.28)}
 .block{padding:92px 0 18px;border-top:1px solid var(--line)}.sec-head{margin-bottom:30px}.chapter-label{display:block;color:var(--teal);font-size:.62rem;font-weight:700;letter-spacing:.2em;margin-bottom:10px}.sec-head h2{font-size:clamp(2rem,4vw,3.2rem);letter-spacing:-.06em;font-weight:650;line-height:1.05}.sec-head p{max-width:650px;color:var(--muted)}
 .journey{grid-template-columns:minmax(220px,.72fr) minmax(0,1.55fr);gap:clamp(24px,5vw,68px)}.sticky{top:108px}.sticky p{color:var(--muted);line-height:1.85}.entries{position:relative;padding-left:25px}.entries::before{content:"";position:absolute;left:5px;top:10px;bottom:10px;width:1px;background:linear-gradient(var(--gold),var(--teal),transparent)}
 .entry{position:relative;background:linear-gradient(135deg,color-mix(in srgb,var(--panel) 96%,var(--teal)),var(--panel));border:1px solid var(--line);border-radius:7px;padding:23px 25px;margin:0 0 14px;box-shadow:0 14px 38px rgba(0,0,0,.08)}.entry::before{content:"";position:absolute;left:-26px;top:28px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 5px var(--bg),0 0 0 6px var(--line)}.entry.employer{border-left:3px solid var(--gold);background:linear-gradient(120deg,color-mix(in srgb,var(--gold) 10%,var(--panel)),var(--panel) 65%)}.entry.sub{margin-left:0;padding:21px 24px}.entry.current{border-color:color-mix(in srgb,var(--teal) 45%,var(--line))}.entry h3{font-size:1.15rem;letter-spacing:-.025em}.when{color:var(--gold);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.where{color:var(--teal);font-size:.78rem}.entry ul{padding-left:18px}.entry li{color:var(--muted);margin:5px 0;font-size:.9rem;line-height:1.65}
@@ -83,6 +83,13 @@ menuBtn.addEventListener('click', function () {
 var open = navLinks.classList.toggle('open');
 menuBtn.setAttribute('aria-expanded', String(open));
 menuBtn.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+});
+document.addEventListener('click', function (e) {
+if (navLinks.classList.contains('open') && !document.getElementById('siteNav').contains(e.target)) {
+navLinks.classList.remove('open');
+menuBtn.setAttribute('aria-expanded', 'false');
+menuBtn.setAttribute('aria-label', 'Open navigation menu');
+}
 });
 navLinks.querySelectorAll('a').forEach(function (link) {
 link.addEventListener('click', function () {
