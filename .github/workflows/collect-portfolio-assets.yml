@@ -2,6 +2,9 @@ name: Collect portfolio assets
 run-name: Collect existing portfolio assets
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - feature/self-host-all-portfolio-assets
