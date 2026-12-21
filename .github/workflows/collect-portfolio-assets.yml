@@ -1,10 +1,7 @@
 name: Collect portfolio assets
-run-name: Collect existing portfolio assets
+run-name: Download existing portfolio logos and PDFs
 
 on:
-  pull_request:
-    branches:
-      - main
   push:
     branches:
       - feature/self-host-all-portfolio-assets
@@ -22,51 +19,79 @@ jobs:
         with:
           ref: feature/self-host-all-portfolio-assets
           fetch-depth: 0
-      - name: Download company logos and original recognition PDFs
+      - name: Download and validate existing logo assets
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p assets/logos assets/documents
-          curl -fLsS 'https://icons.duckduckgo.com/ip3/g4s.com.ico' -o assets/logos/g4s.ico
-          curl -fLsS 'https://icons.duckduckgo.com/ip3/dm.gov.ae.ico' -o assets/logos/dubai-municipality.ico
-          curl -fLsS 'https://icons.duckduckgo.com/ip3/amazon.com.ico' -o assets/logos/amazon.ico
-          curl -fLsS 'https://icons.duckduckgo.com/ip3/burjkhalifa.ae.ico' -o assets/logos/burj-khalifa.ico
-          curl -fLsS 'https://icons.duckduckgo.com/ip3/uaeexchange.com.ico' -o assets/logos/uae-exchange.ico
-          curl -fLsS 'https://icons.duckduckgo.com/ip3/spinneys.com.ico' -o assets/logos/spinneys.ico
-          curl -fLsS 'https://icons.duckduckgo.com/ip3/alshaya.com.ico' -o assets/logos/alshaya.ico
-          python3 - <<'PY'
-          import requests, re, pathlib
-          items = {
-            "1WaQDEIu4LlCJ3gq_jXkrLxN9X7wr-dTh": "assets/documents/g4s-recognition-1.pdf",
-            "1nG7sovq9XBw1eEcr-PHb7quk-XWyp01T": "assets/documents/g4s-recognition-2.pdf",
+          fetch_logo() {
+            domain="$1"
+            output="$2"
+            urls=(
+              "https://www.google.com/s2/favicons?domain=${domain}&sz=128"
+              "https://icon.horse/icon/${domain}"
+              "https://favicon.im/${domain}"
+              "https://${domain}/favicon.ico"
+            )
+            for url in "${urls[@]}"; do
+              echo "Trying ${url}"
+              if curl --retry 2 --retry-delay 2 -fLsS --max-time 30 "$url" -o "$output.tmp"; then
+                if test -s "$output.tmp" && file "$output.tmp" | grep -Eqi 'PNG image|JPEG image|MS Windows icon|SVG Scalable Vector Graphics'; then
+                  mv "$output.tmp" "$output"
+                  echo "Saved ${output}"
+                  return 0
+                fi
+              fi
+              rm -f "$output.tmp"
+            done
+            echo "Could not retrieve a valid icon for ${domain}" >&2
+            return 1
           }
-          s = requests.Session()
-          for file_id, target in items.items():
-              url = "https://drive.google.com/uc?export=download&id=" + file_id
-              r = s.get(url, timeout=90)
-              token = next((v for k,v in r.cookies.items() if k.startswith("download_warning")), None)
-              if token:
-                  r = s.get(url + "&confirm=" + token, timeout=90)
-              if not r.content.startswith(b"%PDF-"):
-                  m = re.search(r'name="confirm" value="([^"]+)"', r.text)
-                  if m:
-                      r = s.get(url + "&confirm=" + m.group(1), timeout=90)
-              if not r.content.startswith(b"%PDF-"):
-                  raise SystemExit("Drive did not return a valid PDF for " + file_id + "; refusing to save an HTML/error page.")
-              pathlib.Path(target).write_bytes(r.content)
-              print(target, len(r.content), "bytes")
-          PY
-          file assets/logos/* assets/documents/*
-          for f in assets/logos/*.ico; do test -s "$f"; done
+          fetch_logo g4s.com assets/logos/g4s.png
+          fetch_logo dm.gov.ae assets/logos/dubai-municipality.png
+          fetch_logo amazon.com assets/logos/amazon.png
+          fetch_logo burjkhalifa.ae assets/logos/burj-khalifa.png
+          fetch_logo uaeexchange.com assets/logos/uae-exchange.png
+          fetch_logo spinneys.com assets/logos/spinneys.png
+          fetch_logo alshaya.com assets/logos/alshaya.png
+      - name: Download and validate original recognition PDFs
+        shell: bash
+        run: |
+          set -euo pipefail
+          fetch_pdf() {
+            file_id="$1"
+            output="$2"
+            urls=(
+              "https://drive.usercontent.google.com/download?id=${file_id}&export=download"
+              "https://drive.google.com/uc?export=download&id=${file_id}"
+            )
+            for url in "${urls[@]}"; do
+              echo "Trying Google Drive download for ${file_id}"
+              curl --retry 2 --retry-delay 3 -fLsS --max-time 120 "$url" -o "$output.tmp" || true
+              if test -s "$output.tmp" && head -c 5 "$output.tmp" | grep -q '%PDF-'; then
+                mv "$output.tmp" "$output"
+                echo "Saved verified PDF ${output}"
+                return 0
+              fi
+              rm -f "$output.tmp"
+            done
+            echo "Google Drive did not provide a public PDF for ${file_id}; access may be restricted." >&2
+            return 1
+          }
+          fetch_pdf 1WaQDEIu4LlCJ3gq_jXkrLxN9X7wr-dTh assets/documents/g4s-recognition-1.pdf
+          fetch_pdf 1nG7sovq9XBw1eEcr-PHb7quk-XWyp01T assets/documents/g4s-recognition-2.pdf
+      - name: Verify all 9 asset files
+        run: |
+          set -euo pipefail
+          test "$(find assets/logos -maxdepth 1 -type f | wc -l)" -eq 7
+          test "$(find assets/documents -maxdepth 1 -name '*.pdf' -type f | wc -l)" -eq 2
+          for f in assets/logos/*; do test -s "$f"; done
           for f in assets/documents/*.pdf; do head -c 5 "$f" | grep -q '%PDF-'; done
-      - name: Commit collected assets to this feature branch
+          file assets/logos/* assets/documents/*
+      - name: Commit collected assets to feature branch
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add assets/logos assets/documents
-          if git diff --cached --quiet; then
-            echo 'No asset changes to commit.'
-          else
-            git commit -m 'Download and self-host all existing portfolio assets'
-            git push origin HEAD:feature/self-host-all-portfolio-assets
-          fi
+          git commit -m 'Download and self-host existing portfolio assets'
+          git push origin HEAD:feature/self-host-all-portfolio-assets
