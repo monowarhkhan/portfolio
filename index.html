@@ -34,6 +34,84 @@
  #awards .award-card{break-inside:avoid;padding:10px!important}
  #awards .award-link{color:#111;background:#eee}
 }
+
+/* PRINT / PDF — compact, readable A4 layout, maximum two pages */
+@page{size:A4 portrait;margin:8mm 9mm}
+@media print{
+ html,body{width:100%!important;background:#fff!important;color:#172536!important;font-size:7.4pt!important;line-height:1.28!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body::before,body::after,header,#progress,.cta,.theme-btn,.menu-btn,.edition-mark,.hero::after{display:none!important}
+ .wrap{max-width:none!important;width:100%!important;padding-left:0!important;padding-right:0!important}
+ .hero{min-height:0!important;height:auto!important;grid-template-columns:minmax(0,1.65fr) 30mm!important;gap:7mm!important;padding:0 0 4mm!important;align-items:center!important}
+ .hero>div:first-child{max-width:none!important}
+ .name{font-size:27pt!important;line-height:.9!important;letter-spacing:-.06em!important}
+ .role{font-size:10pt!important;margin:3mm 0 1.5mm!important}
+ .lede{font-size:7.2pt!important;line-height:1.35!important;margin:0!important;max-width:none!important}
+ .portrait{width:28mm!important;max-width:28mm!important;order:0!important;margin:0!important;justify-self:end!important}
+ .portrait::before,.portrait::after{display:none!important}
+ .portrait img{width:28mm!important;height:34mm!important;aspect-ratio:auto!important;object-fit:cover!important;border:1px solid #cbd3dc!important;border-radius:3mm!important;box-shadow:none!important}
+ .stats{margin:3mm 0 0!important;padding-top:2mm!important;gap:0!important;max-width:none!important}
+ .stat{padding-right:5mm!important;margin-right:5mm!important}
+ .stat b{font-size:14pt!important;line-height:1!important}
+ .stat span{font-size:6pt!important;letter-spacing:.02em!important}
+ section.block,#journey.block,#strengths.block,#credentials.block,#awards.block,.contact{padding:3mm 0 0!important;margin:0!important;border-top:1px solid #d8dee5!important}
+ .sec-head{gap:2mm!important;margin:0 0 2mm!important;align-items:baseline!important}
+ .chapter-label{font-size:5.5pt!important;margin:0!important;letter-spacing:.1em!important}
+ .num{font-size:6pt!important}
+ h2,.sec-head h2{font-size:14pt!important;line-height:1!important;letter-spacing:-.04em!important}
+ .journey{grid-template-columns:32mm minmax(0,1fr)!important;gap:4mm!important}
+ .sticky{position:static!important;align-self:start!important}
+ .sticky p{font-size:6.3pt!important;line-height:1.35!important;margin:0!important}
+ .entries{padding-left:3mm!important;margin:0!important}
+ .entries::before{left:1mm!important;top:1mm!important;bottom:1mm!important}
+ .entry,.entry.sub,.entry.employer{padding:1.6mm 2.2mm!important;margin:0 0 1.2mm!important;border-radius:1.5mm!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ .entry::before{left:-3.1mm!important;top:2.5mm!important;width:1.5mm!important;height:1.5mm!important;box-shadow:0 0 0 1px #fff,0 0 0 1.5px #d8dee5!important}
+ .when{font-size:5.5pt!important;padding:0!important;margin:0 0 .5mm!important;background:none!important;letter-spacing:.04em!important}
+ .entry h3{font-size:7.4pt!important;line-height:1.15!important;margin:0!important}
+ .where{font-size:6.2pt!important;line-height:1.15!important;margin:.3mm 0!important}
+ .entry p,.entry li,.entry ul{font-size:6.1pt!important;line-height:1.22!important;margin:0!important}
+ .entry ul{padding-left:3mm!important}
+ .entry li{margin:0!important}
+ .company-logo{width:4mm!important;height:4mm!important;margin:0 1mm 0 0!important;padding:.3mm!important;box-shadow:none!important}
+ #strengths{break-before:page!important;page-break-before:always!important}
+ .chips{gap:1.2mm!important}
+ .chip{font-size:6.2pt!important;padding:1mm 2mm!important;border-radius:1mm!important}
+ .focus{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:2mm!important;margin-top:2mm!important}
+ .focus-card{padding:2mm!important;border-radius:1.5mm!important;break-inside:avoid!important}
+ .focus-card h3{font-size:6.5pt!important;margin:0 0 .7mm!important}
+ .focus-card p{font-size:6pt!important;line-height:1.2!important}
+ .duo{grid-template-columns:1fr 1fr!important;gap:2mm!important}
+ .box{padding:2.5mm!important;border-radius:1.5mm!important;box-shadow:none!important;break-inside:avoid!important}
+ .box h3{font-size:7.5pt!important;margin:0 0 1mm!important}
+ .cert{padding:1mm 0!important;font-size:6.2pt!important;gap:1.5mm!important}
+ .cert i{width:4mm!important;height:4mm!important;flex:0 0 4mm!important;border-radius:1mm!important;font-size:6pt!important}
+ .licence-title{margin:1.5mm 0 0!important;padding-top:1mm!important;font-size:6.5pt!important}
+ .lang-row{padding:1mm 0!important;gap:1mm!important;font-size:6.2pt!important}
+ .tags{gap:.5mm!important}
+ .tags i{font-size:5.2pt!important;padding:.5mm 1mm!important}
+ .edu{margin-top:2mm!important}
+ .edu p{font-size:6.2pt!important}
+ #awards{break-inside:avoid!important;page-break-inside:avoid!important}
+ #awards .sec-head{margin-bottom:1.5mm!important}
+ #awards .awards-intro{font-size:6pt!important;line-height:1.2!important;margin:0 0 1.5mm!important}
+ #awards .awards-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:1.5mm!important}
+ #awards .award-card{display:flex!important;gap:1mm!important;padding:2mm!important;border-radius:1.5mm!important;break-inside:avoid!important}
+ #awards .award-mark{width:5mm!important;height:5mm!important;font-size:9pt!important}
+ #awards .award-card h3{font-size:6.2pt!important;line-height:1.15!important}
+ #awards .award-card p{font-size:5.6pt!important;line-height:1.2!important}
+ #awards .award-link{font-size:5.5pt!important;min-height:0!important;padding:1mm 1.5mm!important;margin-top:.5mm!important;border-radius:1mm!important}
+ .contact{padding-top:2.5mm!important}
+ .contact-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:1.5mm!important;margin:0!important}
+ .c-card{padding:1.5mm!important;border-radius:1mm!important;gap:1.5mm!important;break-inside:avoid!important}
+ .c-card .ico{width:5mm!important;height:5mm!important;flex:0 0 5mm!important}
+ .c-card .ico svg{width:3mm!important;height:3mm!important}
+ .c-card small{font-size:5pt!important}
+ .c-card b{font-size:6pt!important;line-height:1.1!important}
+ .contact p{font-size:6pt!important;margin:1.5mm 0 0!important;line-height:1.2!important}
+ footer{display:none!important}
+ .reveal{opacity:1!important;transform:none!important}
+ a{color:#172536!important;text-decoration:none!important}
+ a[href^="./assets/documents/"]{overflow-wrap:anywhere}
+}
 </style><style>
 /* EXECUTIVE CAREER STORY — independent visual edition */
 :root{--bg:#071321;--panel:#0d1d2d;--line:rgba(210,225,239,.13);--text:#f3f5f7;--muted:#aab8c7;--gold:#d8b77a;--teal:#8fb7c8;color-scheme:dark}
