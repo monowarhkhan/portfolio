@@ -1,0 +1,24 @@
+name: Inspect recognition documents
+on:
+  push:
+    branches:
+      - feature/self-host-all-portfolio-assets
+    paths:
+      - .github/workflows/inspect-awards.yml
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/self-host-all-portfolio-assets
+      - name: Extract text from attached recognition PDFs
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils
+          echo '===== RECOGNITION PDF 1 ====='
+          pdftotext -layout assets/documents/g4s-recognition-1.pdf -
+          echo '===== RECOGNITION PDF 2 ====='
+          pdftotext -layout assets/documents/g4s-recognition-2.pdf -
