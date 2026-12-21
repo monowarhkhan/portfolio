@@ -1,5 +1,14 @@
-const CACHE_NAME = "portfolio-pwa-v3";
-const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg", "./assets/monowar-portrait.jpg"];
+const CACHE_NAME = "portfolio-pwa-v4";
+const APP_SHELL = [
+  "./", "./index.html", "./manifest.webmanifest", "./app-icon.svg",
+  "./assets/monowar-portrait.jpg",
+  "./assets/logos/g4s.png", "./assets/logos/dubai-municipality.png",
+  "./assets/logos/amazon.png", "./assets/logos/burj-khalifa.png",
+  "./assets/logos/uae-exchange.png", "./assets/logos/spinneys.png",
+  "./assets/logos/alshaya.png",
+  "./assets/documents/g4s-recognition-1.pdf",
+  "./assets/documents/g4s-recognition-2.pdf"
+];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
