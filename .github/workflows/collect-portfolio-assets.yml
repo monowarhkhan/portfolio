@@ -1,4 +1,5 @@
 name: Collect portfolio assets
+run-name: Collect existing portfolio assets
 
 on:
   push:
