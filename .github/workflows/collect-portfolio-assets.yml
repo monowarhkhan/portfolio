@@ -1,0 +1,68 @@
+name: Collect portfolio assets
+
+on:
+  push:
+    branches:
+      - feature/self-host-all-portfolio-assets
+    paths:
+      - .github/workflows/collect-portfolio-assets.yml
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/self-host-all-portfolio-assets
+          fetch-depth: 0
+      - name: Download company logos and original recognition PDFs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets/logos assets/documents
+          curl -fLsS 'https://www.google.com/s2/favicons?domain=g4s.com&sz=64' -o assets/logos/g4s.png
+          curl -fLsS 'https://www.google.com/s2/favicons?domain=dm.gov.ae&sz=64' -o assets/logos/dubai-municipality.png
+          curl -fLsS 'https://www.google.com/s2/favicons?domain=amazon.com&sz=64' -o assets/logos/amazon.png
+          curl -fLsS 'https://www.google.com/s2/favicons?domain=burjkhalifa.ae&sz=64' -o assets/logos/burj-khalifa.png
+          curl -fLsS 'https://www.google.com/s2/favicons?domain=uaeexchange.com&sz=64' -o assets/logos/uae-exchange.png
+          curl -fLsS 'https://www.google.com/s2/favicons?domain=spinneys.com&sz=64' -o assets/logos/spinneys.png
+          curl -fLsS 'https://www.google.com/s2/favicons?domain=alshaya.com&sz=64' -o assets/logos/alshaya.png
+          python3 - <<'PY'
+          import requests, re, pathlib
+          items = {
+            "1WaQDEIu4LlCJ3gq_jXkrLxN9X7wr-dTh": "assets/documents/g4s-recognition-1.pdf",
+            "1nG7sovq9XBw1eEcr-PHb7quk-XWyp01T": "assets/documents/g4s-recognition-2.pdf",
+          }
+          s = requests.Session()
+          for file_id, target in items.items():
+              url = "https://drive.google.com/uc?export=download&id=" + file_id
+              r = s.get(url, timeout=90)
+              token = next((v for k,v in r.cookies.items() if k.startswith("download_warning")), None)
+              if token:
+                  r = s.get(url + "&confirm=" + token, timeout=90)
+              if not r.content.startswith(b"%PDF-"):
+                  m = re.search(r'name="confirm" value="([^"]+)"', r.text)
+                  if m:
+                      r = s.get(url + "&confirm=" + m.group(1), timeout=90)
+              if not r.content.startswith(b"%PDF-"):
+                  raise SystemExit("Drive did not return a valid PDF for " + file_id + "; refusing to save an HTML/error page.")
+              pathlib.Path(target).write_bytes(r.content)
+              print(target, len(r.content), "bytes")
+          PY
+          file assets/logos/* assets/documents/*
+          for f in assets/logos/*.png; do test -s "$f"; done
+          for f in assets/documents/*.pdf; do head -c 5 "$f" | grep -q '%PDF-'; done
+      - name: Commit collected assets to this feature branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/logos assets/documents
+          if git diff --cached --quiet; then
+            echo 'No asset changes to commit.'
+          else
+            git commit -m 'Download and self-host all existing portfolio assets'
+            git push origin HEAD:feature/self-host-all-portfolio-assets
+          fi
