@@ -92,12 +92,18 @@ jobs:
             head -c 5 "$f" | grep -q '%PDF-'
             file "$f"
           done
-      - name: Extract achievement text
+      - name: OCR scanned recognition documents
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y poppler-utils
-          pdftotext -layout assets/documents/g4s-recognition-1.pdf -
-          pdftotext -layout assets/documents/g4s-recognition-2.pdf -
+          sudo apt-get install -y poppler-utils tesseract-ocr
+          for f in assets/documents/g4s-recognition-1.pdf assets/documents/g4s-recognition-2.pdf; do
+            echo "===== OCR: $f ====="
+            pdftoppm -png -r 200 "$f" /tmp/award-page
+            for page in /tmp/award-page-*.png; do
+              tesseract "$page" stdout 2>/dev/null
+              rm -f "$page"
+            done
+          done
       - name: Commit collected assets to feature branch
         run: |
           git config user.name 'github-actions[bot]'
