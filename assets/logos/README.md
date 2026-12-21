@@ -1,0 +1,1 @@
+Company and organization logo assets belong here. Only verified, correctly identified logo files should be added. Do not use third-party favicon URLs as website image sources.
