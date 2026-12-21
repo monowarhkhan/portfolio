@@ -1,0 +1,1 @@
+Achievement photographs and supporting images belong here. Add original, verified image files only.
