@@ -1,0 +1,1 @@
+PDF certificates, awards, and achievement documents belong here. Add only the original files supplied by the owner; do not create substitute PDFs or infer document titles.
