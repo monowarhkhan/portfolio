@@ -27,13 +27,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p assets/logos assets/documents
-          curl -fLsS 'https://www.google.com/s2/favicons?domain=g4s.com&sz=64' -o assets/logos/g4s.png
-          curl -fLsS 'https://www.google.com/s2/favicons?domain=dm.gov.ae&sz=64' -o assets/logos/dubai-municipality.png
-          curl -fLsS 'https://www.google.com/s2/favicons?domain=amazon.com&sz=64' -o assets/logos/amazon.png
-          curl -fLsS 'https://www.google.com/s2/favicons?domain=burjkhalifa.ae&sz=64' -o assets/logos/burj-khalifa.png
-          curl -fLsS 'https://www.google.com/s2/favicons?domain=uaeexchange.com&sz=64' -o assets/logos/uae-exchange.png
-          curl -fLsS 'https://www.google.com/s2/favicons?domain=spinneys.com&sz=64' -o assets/logos/spinneys.png
-          curl -fLsS 'https://www.google.com/s2/favicons?domain=alshaya.com&sz=64' -o assets/logos/alshaya.png
+          curl -fLsS 'https://icons.duckduckgo.com/ip3/g4s.com.ico' -o assets/logos/g4s.ico
+          curl -fLsS 'https://icons.duckduckgo.com/ip3/dm.gov.ae.ico' -o assets/logos/dubai-municipality.ico
+          curl -fLsS 'https://icons.duckduckgo.com/ip3/amazon.com.ico' -o assets/logos/amazon.ico
+          curl -fLsS 'https://icons.duckduckgo.com/ip3/burjkhalifa.ae.ico' -o assets/logos/burj-khalifa.ico
+          curl -fLsS 'https://icons.duckduckgo.com/ip3/uaeexchange.com.ico' -o assets/logos/uae-exchange.ico
+          curl -fLsS 'https://icons.duckduckgo.com/ip3/spinneys.com.ico' -o assets/logos/spinneys.ico
+          curl -fLsS 'https://icons.duckduckgo.com/ip3/alshaya.com.ico' -o assets/logos/alshaya.ico
           python3 - <<'PY'
           import requests, re, pathlib
           items = {
@@ -57,7 +57,7 @@ jobs:
               print(target, len(r.content), "bytes")
           PY
           file assets/logos/* assets/documents/*
-          for f in assets/logos/*.png; do test -s "$f"; done
+          for f in assets/logos/*.ico; do test -s "$f"; done
           for f in assets/documents/*.pdf; do head -c 5 "$f" | grep -q '%PDF-'; done
       - name: Commit collected assets to this feature branch
         run: |
