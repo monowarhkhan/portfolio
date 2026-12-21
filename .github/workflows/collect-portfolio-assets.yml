@@ -80,14 +80,18 @@ jobs:
           }
           fetch_pdf 1WaQDEIu4LlCJ3gq_jXkrLxN9X7wr-dTh assets/documents/g4s-recognition-1.pdf
           fetch_pdf 1nG7sovq9XBw1eEcr-PHb7quk-XWyp01T assets/documents/g4s-recognition-2.pdf
-      - name: Verify all 9 asset files
+      - name: Verify all expected asset files
         run: |
           set -euo pipefail
-          test "$(find assets/logos -maxdepth 1 -type f | wc -l)" -eq 7
-          test "$(find assets/documents -maxdepth 1 -name '*.pdf' -type f | wc -l)" -eq 2
-          for f in assets/logos/*; do test -s "$f"; done
-          for f in assets/documents/*.pdf; do head -c 5 "$f" | grep -q '%PDF-'; done
-          file assets/logos/* assets/documents/*
+          for f in assets/logos/g4s.png assets/logos/dubai-municipality.png assets/logos/amazon.png assets/logos/burj-khalifa.png assets/logos/uae-exchange.png assets/logos/spinneys.png assets/logos/alshaya.png; do
+            test -s "$f"
+            file "$f"
+          done
+          for f in assets/documents/g4s-recognition-1.pdf assets/documents/g4s-recognition-2.pdf; do
+            test -s "$f"
+            head -c 5 "$f" | grep -q '%PDF-'
+            file "$f"
+          done
       - name: Commit collected assets to feature branch
         run: |
           git config user.name 'github-actions[bot]'
